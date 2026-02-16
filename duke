@@ -1,0 +1,40 @@
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+import time
+
+def suche_polizeistationen(plz_oder_ort):
+    # Browser starten (Chrome)
+    options = webdriver.ChromeOptions()
+    options.add_argument("--headless")  # Ohne Fenster
+    driver = webdriver.Chrome(options=options)
+
+    try:
+        # Seite öffnen
+        driver.get("https://www.suisse-epolice.ch/search-station")
+
+        # Warte kurz damit JS lädt
+        time.sleep(3)
+
+        # Suchfeld finden und eingeben
+        feld = driver.find_element(By.CSS_SELECTOR, "input[placeholder*='PLZ']")  # Beispiel-Locator
+        feld.send_keys(plz_oder_ort)
+        feld.send_keys(Keys.ENTER)
+
+        # Zeit geben damit Ergebnisse laden
+        time.sleep(5)
+
+        # Ergebnisse auslesen
+        # Achtung: hier müssen die CSS-Selektoren geprüft werden
+        results = driver.find_elements(By.CSS_SELECTOR, ".station-result")  # Dummy-Selector
+        for res in results:
+            text = res.text.strip()
+            print(text)
+
+    except Exception as e:
+        print("Fehler:", e)
+    finally:
+        driver.quit()
+
+# Beispiel-Aufruf
+suche_polizeistationen("3000 Bern")
